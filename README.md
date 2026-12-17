@@ -55,3 +55,26 @@
 
 - **¿Cómo comprobaste que el arreglo `ventas` original no fue modificado?**: Al final del reporte se imprime si `ventas.length === 12` y si `ventas[0].id === 1`. Ambas deben dar `true`. Las funciones usan `map`, `filter` y `reduce` (que no modifican el arreglo original) y el ordenamiento se hace sobre un arreglo nuevo creado con `Object.entries`.
 - **Comando para ejecutar el reporte**: `node src/reporte.js`
+
+## 6. Medición de operaciones y complejidad (Día 2)
+
+### Predicción (antes de medir)
+Si `n` se multiplica por 10:
+- **`primeraVenta`**: el número de operaciones no cambia (se mantiene en 1).
+- **`totalVendido`**, **`ventaMayor`** y **`totalPorCiudad`**: el número de operaciones se multiplica por 10, porque todas recorren el arreglo completo una sola vez.
+
+### Clasificación y justificación
+- **`primeraVenta(ventas)` → $O(1)$ (Constante)**:
+  - *Código*: Accede directamente a `ventas[0]` sin usar ciclos.
+  - *Números*: Siempre realiza `1` operación, sin importar si `n` es `100` o `100.000`.
+- **`totalVendido(ventas)` → $O(n)$ (Lineal)**:
+  - *Código*: Usa un único ciclo `for...of` que recorre los `n` elementos.
+  - *Números*: Hace exactamente `n` operaciones (`100`, `1.000`, `10.000`, `100.000`). Al multiplicar `n` por 10, las operaciones se multiplican por 10.
+- **`ventaMayor(ventas)` → $O(n)$ (Lineal)**:
+  - *Código*: Usa un único ciclo `for...of` con una comparación por iteración.
+  - *Números*: Hace `2n` operaciones (`200`, `2.000`, `20.000`, `200.000`). Aunque tiene una constante multiplicativa (`2`), sigue creciendo de forma proporcional a `n`.
+- **`totalPorCiudad(ventas)` → $O(n)$ (Lineal)**:
+  - *Código*: Usa un único ciclo `for...of` y acceso a un objeto/diccionario (que es $O(1)$ en promedio).
+  - *Números*: Hace `2n` operaciones (`200`, `2.000`, `20.000`, `200.000`). Al multiplicar `n` por 10, las operaciones también se multiplican por 10.
+
+  
