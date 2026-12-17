@@ -158,6 +158,8 @@ function ventasValidas(ventas) {
 }
 console.log(ventasValidas(ventas))
 
+
+
 module.exports = {
     valorVenta, ventasTotales, totalVendido, unidadesVendidas, ventaMayor, ventasPorCiudad,
     ticketPromedio, ventasPorCiudadM, unidadesPorProducto,
