@@ -1,80 +1,69 @@
-# Bitácora de Análisis - Café Origen v0.1
+# Café Origen 
 
-## 1. Diccionario de datos (Minirreto 1)
-
-| Propiedad | Tipo de dato | Significado |
-| :--- | :--- | :--- |
-| `id` | `number` | Identificador único de la venta. |
-| `fecha` | `string` | Fecha de la venta en formato `AAAA-MM-DD`. |
-| `cliente` | `string` | Código del cliente (`C01` a `C08`). Un cliente puede repetirse en varias ventas. |
-| `producto` | `string` | Nombre del producto vendido, con su presentación cuando aplica. |
-| `ciudad` | `string` | Ciudad asociada a la venta. |
-| `cantidad` | `number` | Unidades vendidas en el registro. |
-| `precio` | `number` | Precio unitario del producto en pesos colombianos (COP). |
+Motor de analítica de ventas en JavaScript (Node.js) desarrollado para **Café Origen**. Permite calcular indicadores comerciales, agrupar ventas, generar rankings y evaluar el rendimiento temporal y espacial (notación Big O) de cada algoritmo ante grandes volúmenes de datos.
 
 ---
 
-## 2. Casos borde detectados en los datos (Minirreto 1)
+## Estructura del proyecto
 
-### Hallazgo 1:
-- **Descripción**: La venta con `id: 8` tiene `cantidad: 0`, es decir, un registro sin unidades vendidas.
-- **¿Cómo se debe tratar en el análisis?**: Se excluye de los conteos y de las unidades (por ejemplo con `ventasValidas`, que filtra `cantidad > 0`). En los totales en dinero aporta `0`, así que no los altera. En las ventas por fecha suma `0` unidades y no afecta el resultado de ese día.
-
-### Hallazgo 2:
-- **Descripción**: `precio` es el valor unitario, no el total de la venta.
-- **¿Cómo se debe tratar en el análisis?**: El valor de cada venta se calcula como `cantidad * precio` (función `valorVenta`) antes de sumar o comparar. Sumar solo los precios daría un resultado incorrecto.
-
----
-
-## 3. Patrones con ciclos manuales (Minirreto 2)
-
-- **`totalVendido(ventas)`**:
-  - *Patrón usado (contador, acumulador, filtro, extremo)*: Acumulador. Una variable `total` arranca en `0` y suma el valor de cada venta.
-- **`unidadesVendidas(ventas)`**:
-  - *Patrón usado*: Acumulador con filtro. Suma `cantidad` solo cuando es mayor que `0`.
-- **`ventaMayor(ventas)`**:
-  - *Patrón usado*: Extremo. `mayor` arranca con la primera fila y se reemplaza por la fila completa cuando `cantidad * precio` es mayor.
-- **`ventasPorCiudad(ventas, ciudad)`**:
-  - *Patrón usado*: Filtro más acumulador. Se queda con las ventas de la ciudad pedida (comparando sin tildes ni mayúsculas) y suma su valor (`cantidad * precio`).
-- **`ticketPromedio(unidades, total)`**:
-  - *Patrón usado*: Acumulador seguido de una división. Se calcula el total vendido y se divide entre las unidades.
+```text
+cafe-origen-analitica/
+├── src/
+│   ├── datos.js        # Muestra inicial de 12 ventas (Día 1)
+│   ├── analitica.js    # Funciones del motor (indicadores, agrupaciones, clientes recurrentes)
+│   ├── reporte.js      # Reporte por consola y verificación de inmutabilidad (v0.1)
+│   ├── generador.js    # Generador aleatorio de n ventas con la estructura oficial
+│   └── medir.js        # Instrumentación de operaciones, tiempos y comparativas (v0.2)
+├── RENDIMIENTO.md      # Informe técnico de complejidad Big O, proyecciones y riesgos
+├── BITACORA.md         # Registro de hallazgos, trazas, predicciones y decisiones
+└── README.md           # Documentación principal del proyecto
+```
 
 ---
 
-## 4. Del ciclo al método: Preguntas de transformación y agrupación (Minirreto 3)
+## Requisitos y ejecución
 
-- **¿Qué filtro? (`.filter`)**: Las ventas válidas (`cantidad > 0`), con la función `ventasValidas`.
-- **¿Qué transformo? (`.map`)**: Cada venta en su valor total (`cantidad * precio`), lo que genera el arreglo `ventasTotales`.
-- **¿Qué reduzco / acumulo? (`.reduce`)**: El total vendido, el total de unidades y los totales por ciudad, producto y fecha.
-- **¿Cómo agrupo en un diccionario?**: Con `reduce` y un objeto vacío `{}` como valor inicial. Para cada venta se usa su ciudad (o producto, o fecha) como clave. Si la clave no existe todavía, se crea en `0`, y luego se le suma el valor.
-- **¿Cómo ordeno sin modificar el arreglo original? (`.sort`)**: `sort` modifica el arreglo sobre el que se llama, así que no se aplica sobre `ventas`. Con `Object.entries(...)` se crea un arreglo nuevo a partir del diccionario de valor por producto, y sobre ese arreglo nuevo se aplica `.sort((a, b) => b[1] - a[1])`. Luego `slice(0, 3)` toma el top 3. Para ordenar `ventas` directamente se usaría una copia: `[...ventas].sort(...)`.
+- **Node.js** instalado (v18 o superior recomendado).
+
+Clona el repositorio y ejecuta los scripts desde la raíz del proyecto:
+
+```bash
+# Ejecutar el reporte de analítica sobre la muestra base (v0.1)
+node src/reporte.js
+
+# Ejecutar las mediciones de operaciones, tiempos y comparación de memoria (v0.2)
+node src/medir.js
+```
 
 ---
 
-## 5. Verificación del reporte y pureza de funciones (Minirreto 4)
+## Funcionalidades implementadas
 
-- **¿Cómo comprobaste que el arreglo `ventas` original no fue modificado?**: Al final del reporte se imprime si `ventas.length === 12` y si `ventas[0].id === 1`. Ambas deben dar `true`. Las funciones usan `map`, `filter` y `reduce` (que no modifican el arreglo original) y el ordenamiento se hace sobre un arreglo nuevo creado con `Object.entries`.
-- **Comando para ejecutar el reporte**: `node src/reporte.js`
+### v0.1 — Motor base de analítica (Día 1)
+- **Indicadores básicos:** valor por venta (`valorVenta`), total vendido (`totalVendido`), unidades vendidas válidas (`unidadesVendidas`), venta de mayor valor (`ventaMayor`) y promedio por unidad (`ticketPromedio`).
+- **Filtros y normalización:** exclusión de ventas con `cantidad: 0` (`ventasValidas`) y búsqueda por ciudad insensible a mayúsculas y tildes (`ventasPorCiudad`).
+- **Agrupaciones y rankings:** total por ciudad (`ventasPorCiudadM`), unidades por producto (`unidadesPorProducto`), unidades por fecha (`ventasDelDia`) y Top 3 de productos por valor sin mutar el arreglo original.
 
-## 6. Medición de operaciones y complejidad (Día 2)
+### v0.2 — Análisis de algoritmos y rendimiento (Día 2)
+- **Generador de datos (`generarVentas`):** produce historiales aleatorios de `n` ventas (desde 100 hasta 100.000+) manteniendo el esquema original.
+- **Medición de operaciones:** conteo por referencia para verificar empíricamente funciones `O(1)` y `O(n)`.
+- **Diagnóstico cuadrático:** análisis y medición de tiempos de `clientesRecurrentes` (`O(n²)`) y estimación de su comportamiento a escala de marketplace (1.000.000 de ventas).
+- **Tiempo vs. memoria:** comparación entre cadena de métodos (`totalCiudadCadena`, `O(n)` espacio) y recorrido único (`totalCiudadUnaPasada`, `O(1)` espacio).
 
-### Predicción (antes de medir)
-Si `n` se multiplica por 10:
-- **`primeraVenta`**: el número de operaciones no cambia (se mantiene en 1).
-- **`totalVendido`**, **`ventaMayor`** y **`totalPorCiudad`**: el número de operaciones se multiplica por 10, porque todas recorren el arreglo completo una sola vez.
+---
 
-### Clasificación y justificación
-- **`primeraVenta(ventas)` → $O(1)$ (Constante)**:
-  - *Código*: Accede directamente a `ventas[0]` sin usar ciclos.
-  - *Números*: Siempre realiza `1` operación, sin importar si `n` es `100` o `100.000`.
-- **`totalVendido(ventas)` → $O(n)$ (Lineal)**:
-  - *Código*: Usa un único ciclo `for...of` que recorre los `n` elementos.
-  - *Números*: Hace exactamente `n` operaciones (`100`, `1.000`, `10.000`, `100.000`). Al multiplicar `n` por 10, las operaciones se multiplican por 10.
-- **`ventaMayor(ventas)` → $O(n)$ (Lineal)**:
-  - *Código*: Usa un único ciclo `for...of` con una comparación por iteración.
-  - *Números*: Hace `2n` operaciones (`200`, `2.000`, `20.000`, `200.000`). Aunque tiene una constante multiplicativa (`2`), sigue creciendo de forma proporcional a `n`.
-- **`totalPorCiudad(ventas)` → $O(n)$ (Lineal)**:
-  - *Código*: Usa un único ciclo `for...of` y acceso a un objeto/diccionario (que es $O(1)$ en promedio).
-  - *Números*: Hace `2n` operaciones (`200`, `2.000`, `20.000`, `200.000`). Al multiplicar `n` por 10, las operaciones también se multiplican por 10.
+## Resumen de rendimiento
+
+El análisis completo de complejidad temporal, complejidad espacial, proyecciones a 1.000.000 de registros y plan de optimización se encuentra documentado en [`RENDIMIENTO.md`](./RENDIMIENTO.md).
+
+- **Punto crítico detectado:** `clientesRecurrentes` presenta complejidad `O(n²)` por ciclos anidados y un costo adicional por el uso de `.includes()`. Será optimizada a `O(n)` en la siguiente iteración (v0.3 / Día 3).
+- **Decisión de diseño:** se adopta `totalCiudadUnaPasada` sobre la cadena de métodos para evitar la creación de 3 arreglos intermedios en memoria.
+
+---
+
+## Autor
+
+**Juan Manuel Zapata Serna**  
+GitHub: [@JuanmZapata210](https://github.com/JuanmZapata210)
 
   
