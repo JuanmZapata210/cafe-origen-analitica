@@ -88,6 +88,9 @@ const {
   comboRegalo,
   productoEstrellaPorCiudad,
   primerClienteUnico,
+  mejorSemanaBruta,
+  mejorSemana,
+  parMasCercano,
 } = require("./analitica");
 
 console.log("\n=== MINI RETO 6: CLIENTES RECURRENTES ===");
@@ -160,3 +163,27 @@ console.log("Combo $61.000:", comboRegalo(catalogo, 61000));
 console.log("Combo $50.000 (sin solución):", comboRegalo(catalogo, 50000));
 console.log("Producto estrella por ciudad (Día 1):", productoEstrellaPorCiudad(ventasDia1));
 console.log("Primer cliente único (Día 1, debe ser C04):", primerClienteUnico(ventasDia1));
+
+console.log("\n=== MINI RETO 11: VENTANA DESLIZANTE Y DOS PUNTEROS ===");
+const ventasDiarias = [
+  320, 410, 280, 390, 510, 620, 700, 300, 290, 450,
+  480, 530, 610, 680, 350, 330, 420, 470, 560, 640,
+  710, 380, 360, 440, 500, 590, 650, 720, 400, 370,
+];
+
+console.log("Mejor semana septiembre (Bruta)  :", mejorSemanaBruta(ventasDiarias, 7));
+console.log("Mejor semana septiembre (Ventana):", mejorSemana(ventasDiarias, 7));
+
+const cienMilDias = Array.from({ length: 100000 }, () => Math.floor(Math.random() * 1000));
+console.time("mejorSemanaBruta (100k, k=7)");
+const rBruta = mejorSemanaBruta(cienMilDias, 7);
+console.timeEnd("mejorSemanaBruta (100k, k=7)");
+
+console.time("mejorSemana Ventana (100k, k=7)");
+const rVentana = mejorSemana(cienMilDias, 7);
+console.timeEnd("mejorSemana Ventana (100k, k=7)");
+console.log("¿Coinciden en 100k días?:", rBruta.total === rVentana.total && rBruta.diaInicio === rVentana.diaInicio);
+
+console.log("Presupuesto $100.000:", parMasCercano(catalogo, 100000));
+console.log("Presupuesto $140.000:", parMasCercano(catalogo, 140000));
+console.log("Presupuesto $40.000 :", parMasCercano(catalogo, 40000));

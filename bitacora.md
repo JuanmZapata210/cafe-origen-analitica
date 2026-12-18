@@ -156,3 +156,25 @@ Se deja **`totalCiudadUnaPasada`**. Aunque la cadena es más declarativa, crea 3
 
 ### Intercambio tiempo vs. memoria (Trade-off)
 Para bajar el tiempo de $O(n^2)$ a **$O(n)$**, ahora guardamos estructuras auxiliares (`Set` o `Map`) que ocupan **$O(n)$** en memoria (en el peor caso, hasta $n$ clientes distintos). Es un intercambio favorable: unos pocos megabytes de RAM a cambio de pasar de minutos a milisegundos.
+
+## 12. Ventana deslizante y dos punteros (MiniReto 11)
+
+### Primeras 3 posiciones de la ventana deslizante ($k = 7$)
+- **Posición 1 (días 1 a 7)**: `[320, 410, 280, 390, 510, 620, 700]` → Total = **3.230**
+- **Posición 2 (días 2 a 8)**: sale `320`, entra `300` → `3.230 - 320 + 300` = **3.210**
+- **Posición 3 (días 3 a 9)**: sale `410`, entra `290` → `3.210 - 410 + 290` = **3.090**
+
+### Traza de dos punteros para `parMasCercano(catalogo, 100000)`
+Precios ordenados: `[18k, 26k, 35k, 42k, 45k, 79k, 95k, 120k]`
+1. `izq=0 (18k)`, `der=7 (120k)` → suma `138k > 100k` → mueve `der--` (supera el presupuesto).
+2. `izq=0 (18k)`, `der=6 (95k)` → suma `113k > 100k` → mueve `der--`.
+3. `izq=0 (18k)`, `der=5 (79k)` → suma `97k <= 100k` → **nuevo mejor (97k: Filtros + Huila 1 kg)** → mueve `izq++` para buscar una suma mayor.
+4. `izq=1 (26k)`, `der=5 (79k)` → suma `105k > 100k` → mueve `der--`.
+5. `izq=1 (26k)`, `der=4 (45k)` → suma `71k <= 100k` → no supera 97k → mueve `izq++`.
+6. `izq=2 (35k)`, `der=4 (45k)` → suma `80k <= 100k` → mueve `izq++`.
+7. `izq=3 (42k)`, `der=4 (45k)` → suma `87k <= 100k` → mueve `izq++` → `izq === der`, termina.
+
+### Complejidad Big O
+- **`mejorSemanaBruta`**: $O(n \cdot k)$.
+- **`mejorSemana` (Ventana deslizante)**: **$O(n)$** en tiempo y $O(1)$ en espacio.
+- **`parMasCercano`**: **$O(n \log n)$** en tiempo por el ordenamiento `.sort()` (el ciclo de dos punteros es $O(n)$) y $O(n)$ en espacio.

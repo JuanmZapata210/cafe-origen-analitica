@@ -291,33 +291,100 @@ function primerClienteUnico(ventas) {
     }
     return null;
 }
+// --- MINI RETO 11 ---
+function mejorSemanaBruta(dias, k) {
+    if (k <= 0 || k > dias.length) return null;
+    let maxTotal = -Infinity;
+    let diaInicio = 1;
+
+    for (let i = 0; i <= dias.length - k; i++) {
+        let suma = 0;
+        for (let j = i; j < i + k; j++) {
+            suma += dias[j];
+        }
+        if (suma > maxTotal) {
+            maxTotal = suma;
+            diaInicio = i + 1;
+        }
+    }
+    return { diaInicio, total: maxTotal };
+}
+
+function mejorSemana(dias, k) {
+    if (k <= 0 || k > dias.length) return null;
+
+    let sumaVentana = 0;
+    for (let i = 0; i < k; i++) {
+        sumaVentana += dias[i];
+    }
+
+    let maxTotal = sumaVentana;
+    let diaInicio = 1;
+
+    for (let i = k; i < dias.length; i++) {
+        sumaVentana = sumaVentana + dias[i] - dias[i - k];
+        if (sumaVentana > maxTotal) {
+            maxTotal = sumaVentana;
+            diaInicio = i - k + 2;
+        }
+    }
+    return { diaInicio, total: maxTotal };
+}
+
+function parMasCercano(catalogo, presupuesto) {
+    if (catalogo.length < 2) return null;
+
+    const ordenados = [...catalogo].sort((a, b) => a.precio - b.precio);
+    let izq = 0;
+    let der = ordenados.length - 1;
+    let mejorSuma = -1;
+    let mejorPar = null;
+
+    while (izq < der) {
+        const suma = ordenados[izq].precio + ordenados[der].precio;
+        if (suma <= presupuesto) {
+            if (suma > mejorSuma) {
+                mejorSuma = suma;
+                mejorPar = [ordenados[izq], ordenados[der]];
+            }
+            izq++;
+        } else {
+            der--;
+        }
+    }
+
+    return mejorPar ? { productos: mejorPar, total: mejorSuma } : null;
+}
 module.exports = {
-  valorVenta,
-  ventasTotales,
-  totalVendido,
-  unidadesVendidas,
-  ventaMayor,
-  ventasPorCiudad,
-  ticketPromedio,
-  ventasPorCiudadM,
-  unidadesPorProducto,
-  topProductosPorValor,
-  topProdValor,
-  topProductosPorValorOrdenado,
-  ventasDelDia,
-  ventasValidas,
-  totalV,
-  unidadesV,
-  ordenado,
-  clientesRecurrentes,
-  normalizarTexto,
-  totalCiudadCadena,
-  totalCiudadUnaPasada,
-  clientesRecurrentesSet,
-  comprasPorCliente,
-  clientesRecurrentesMap,
-  comboRegaloBruta,
-  comboRegalo,
-  productoEstrellaPorCiudad,
-  primerClienteUnico,
+    valorVenta,
+    ventasTotales,
+    totalVendido,
+    unidadesVendidas,
+    ventaMayor,
+    ventasPorCiudad,
+    ticketPromedio,
+    ventasPorCiudadM,
+    unidadesPorProducto,
+    topProductosPorValor,
+    topProdValor,
+    topProductosPorValorOrdenado,
+    ventasDelDia,
+    ventasValidas,
+    totalV,
+    unidadesV,
+    ordenado,
+    clientesRecurrentes,
+    normalizarTexto,
+    totalCiudadCadena,
+    totalCiudadUnaPasada,
+    clientesRecurrentesSet,
+    comprasPorCliente,
+    clientesRecurrentesMap,
+    comboRegaloBruta,
+    comboRegalo,
+    productoEstrellaPorCiudad,
+    primerClienteUnico,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano,
 };
