@@ -110,3 +110,23 @@ Con base en el tiempo de $n = 16.000$ ($T_{16k}$):
 
 ### Conclusión para la gerente
 El reporte compara cada factura contra todas las demás una por una. Con pocas ventas es instantáneo, pero si las ventas crecen 10 veces, el trabajo se multiplica por 100. Por eso, con el volumen anual del marketplace, el reporte tarda minutos o incluso horas.
+
+## 8. Tiempo, memoria y cadenas de métodos (MiniReto 7)
+
+### Comparación `totalCiudadCadena` vs `totalCiudadUnaPasada`
+| Métrica | `totalCiudadCadena` | `totalCiudadUnaPasada` |
+| :--- | :--- | :--- |
+| Recorridos completos | 4 (`map`, `filter`, `map`, `reduce`) | 1 (`for...of`) |
+| Arreglos nuevos creados | 3 arreglos intermedios | 0 |
+| Complejidad temporal | $O(4n) \rightarrow O(n)$ | $O(n)$ |
+| Complejidad espacial | $O(3n) \rightarrow O(n)$ | $O(1)$ |
+
+- **Simplificación Big O**: $O(4n)$ se simplifica a $O(n)$ porque en análisis asintótico se eliminan las constantes multiplicativas; ambas crecen de forma lineal al aumentar $n$.
+
+### Clasificación espacial del motor
+- **$O(1)$**: `primeraVenta`, `valorVenta`, `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio`, `ventasPorCiudad`, `totalCiudadUnaPasada`.
+- **$O(n)$**: `ventasTotales`, `ventasValidas`, `totalCiudadCadena`, `clientesRecurrentes`, `ventasDelDia`.
+- **$O(c)$ / $O(p)$**: `totalPorCiudad` / `ventasPorCiudadM` ($c$ ciudades únicas), `unidadesPorProducto` y `topProductosPorValor` ($p$ productos únicos).
+
+### Decisión para el motor
+Se deja **`totalCiudadUnaPasada`**. Aunque la cadena es más declarativa, crea 3 arreglos intermedios en memoria. En un servidor con RAM limitada y alto volumen de ventas, evitar esas copias ahorra memoria sin perder claridad.

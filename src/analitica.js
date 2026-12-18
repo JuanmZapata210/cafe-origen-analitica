@@ -66,7 +66,7 @@ function ventasPorCiudad(ventas, city) {
     }, {})
 }
 
-console.log("Las ventas por cada ciudad son: ", ventasPorCiudad(ventas,"Medellin"), "\n")
+console.log("Las ventas por cada ciudad son: ", ventasPorCiudad(ventas, "Medellin"), "\n")
 
 function totalVendidoM(ventas) {
     const venta = ventas.reduce((acomulado, valor) => {
@@ -159,18 +159,42 @@ function ventasValidas(ventas) {
 console.log(ventasValidas(ventas))
 
 function clientesRecurrentes(ventas) {
-  const recurrentes = [];
-  for (let i = 0; i < ventas.length; i++) {
-    for (let j = i + 1; j < ventas.length; j++) {
-      if (
-        ventas[i].cliente === ventas[j].cliente &&
-        !recurrentes.includes(ventas[i].cliente)
-      ) {
-        recurrentes.push(ventas[i].cliente);
-      }
+    const recurrentes = [];
+    for (let i = 0; i < ventas.length; i++) {
+        for (let j = i + 1; j < ventas.length; j++) {
+            if (
+                ventas[i].cliente === ventas[j].cliente &&
+                !recurrentes.includes(ventas[i].cliente)
+            ) {
+                recurrentes.push(ventas[i].cliente);
+            }
+        }
     }
-  }
-  return recurrentes;
+    return recurrentes;
+}
+
+function normalizarTexto(texto) {
+    return texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function totalCiudadCadena(ventas, ciudad) {
+    const ciudadBuscada = normalizarTexto(ciudad);
+    return ventas
+        .map((v) => ({ ...v, ciudadNorm: normalizarTexto(v.ciudad) }))
+        .filter((v) => v.ciudadNorm === ciudadBuscada)
+        .map((v) => v.precio * v.cantidad)
+        .reduce((acc, val) => acc + val, 0);
+}
+
+function totalCiudadUnaPasada(ventas, ciudad) {
+    const ciudadBuscada = normalizarTexto(ciudad);
+    let total = 0;
+    for (const v of ventas) {
+        if (normalizarTexto(v.ciudad) === ciudadBuscada) {
+            total += v.precio * v.cantidad;
+        }
+    }
+    return total;
 }
 
 module.exports = {

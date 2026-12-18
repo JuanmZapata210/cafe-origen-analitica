@@ -79,7 +79,11 @@ console.log("=== MEDICIÓN DE OPERACIONES POR TAMAÑO DE ENTRADA (n) ===");
 console.table(tablaResultados);
 
 const ventasDia1 = require("./datos");
-const { clientesRecurrentes } = require("./analitica");
+const {
+  clientesRecurrentes,
+  totalCiudadCadena,
+  totalCiudadUnaPasada,
+} = require("./analitica");
 
 console.log("\n=== MINI RETO 6: CLIENTES RECURRENTES ===");
 console.log("Verificación Día 1 (debe ser C01, C02, C03):", clientesRecurrentes(ventasDia1));
@@ -91,3 +95,15 @@ for (const n of tamanosTiempo) {
   clientesRecurrentes(muestra);
   console.timeEnd(`clientesRecurrentes (n=${n})`);
 }
+console.log("\n=== MINI RETO 7: CADENA VS UNA PASADA (n=10.000) ===");
+const muestra10k = generarVentas(10000);
+
+console.time("totalCiudadCadena (10k)");
+const resCadena = totalCiudadCadena(muestra10k, "Medellín");
+console.timeEnd("totalCiudadCadena (10k)");
+
+console.time("totalCiudadUnaPasada (10k)");
+const resUnaPasada = totalCiudadUnaPasada(muestra10k, "Medellín");
+console.timeEnd("totalCiudadUnaPasada (10k)");
+
+console.log("¿Devuelven el mismo valor?:", resCadena === resUnaPasada, `($${resUnaPasada.toLocaleString("es-CO")})`);
