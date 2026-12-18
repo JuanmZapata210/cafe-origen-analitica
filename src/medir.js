@@ -107,3 +107,43 @@ const resUnaPasada = totalCiudadUnaPasada(muestra10k, "Medellín");
 console.timeEnd("totalCiudadUnaPasada (10k)");
 
 console.log("¿Devuelven el mismo valor?:", resCadena === resUnaPasada, `($${resUnaPasada.toLocaleString("es-CO")})`);
+console.log("\n=== MINI RETO 9: CLIENTES RECURRENTES (ORIGINAL VS SET VS MAP) ===");
+
+function sonIgualesOrdenados(a, b) {
+  const arrA = [...a].sort();
+  const arrB = [...b].sort();
+  return arrA.length === arrB.length && arrA.every((v, i) => v === arrB[i]);
+}
+
+// Verificación Día 1
+const orig12 = clientesRecurrentes(ventasDia1);
+const set12 = clientesRecurrentesSet(ventasDia1);
+const map12 = clientesRecurrentesMap(ventasDia1);
+console.log("¿Coinciden en Día 1?:", sonIgualesOrdenados(orig12, set12) && sonIgualesOrdenados(orig12, map12));
+
+// Verificación 5.000 ventas
+const muestra5k = generarVentas(5000);
+const orig5k = clientesRecurrentes(muestra5k);
+const set5k = clientesRecurrentesSet(muestra5k);
+const map5k = clientesRecurrentesMap(muestra5k);
+console.log("¿Coinciden en 5.000 ventas?:", sonIgualesOrdenados(orig5k, set5k) && sonIgualesOrdenados(orig5k, map5k));
+
+// Medición de tiempos
+for (const n of [1000, 10000, 100000]) {
+  const muestra = generarVentas(n);
+  console.log(`\n--- n = ${n} ---`);
+  if (n <= 10000) {
+    console.time("Original O(n²)");
+    clientesRecurrentes(muestra);
+    console.timeEnd("Original O(n²)");
+  } else {
+    console.log("Original O(n²): omitida por tiempo excesivo");
+  }
+  console.time("Set O(n)");
+  clientesRecurrentesSet(muestra);
+  console.timeEnd("Set O(n)");
+
+  console.time("Map O(n)");
+  clientesRecurrentesMap(muestra);
+  console.timeEnd("Map O(n)");
+}

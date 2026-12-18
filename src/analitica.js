@@ -196,7 +196,40 @@ function totalCiudadUnaPasada(ventas, ciudad) {
     }
     return total;
 }
+// --- MINI RETO 9 ---
+function clientesRecurrentesSet(ventas) {
+  const vistos = new Set();
+  const recurrentes = new Set();
 
+  for (const venta of ventas) {
+    if (vistos.has(venta.cliente)) {
+      recurrentes.add(venta.cliente);
+    } else {
+      vistos.add(venta.cliente);
+    }
+  }
+  return [...recurrentes];
+}
+
+function comprasPorCliente(ventas) {
+  const conteo = new Map();
+  for (const venta of ventas) {
+    const actual = conteo.get(venta.cliente) || 0;
+    conteo.set(venta.cliente, actual + 1);
+  }
+  return conteo;
+}
+
+function clientesRecurrentesMap(ventas) {
+  const conteo = comprasPorCliente(ventas);
+  const recurrentes = [];
+  for (const [cliente, cantidad] of conteo) {
+    if (cantidad > 1) {
+      recurrentes.push(cliente);
+    }
+  }
+  return recurrentes;
+}
 module.exports = {
     valorVenta, ventasTotales, totalVendido, unidadesVendidas, ventaMayor, ventasPorCiudad,
     ticketPromedio, ventasPorCiudadM, unidadesPorProducto,

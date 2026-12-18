@@ -130,3 +130,29 @@ El reporte compara cada factura contra todas las demás una por una. Con pocas v
 
 ### Decisión para el motor
 Se deja **`totalCiudadUnaPasada`**. Aunque la cadena es más declarativa, crea 3 arreglos intermedios en memoria. En un servidor con RAM limitada y alto volumen de ventas, evitar esas copias ahorra memoria sin perder claridad.
+
+## 10. Clientes recurrentes en tiempo lineal (MiniReto 9)
+
+### Método de resolución (6 fases)
+1. **Entender**:
+   - *Entrada*: arreglo de objetos `ventas` con propiedad `cliente`.
+   - *Salida*: arreglo de códigos de clientes sin repetir que compraron más de 1 vez.
+   - *Restricciones*: debe procesar 100.000+ ventas en menos de 1 segundo.
+2. **Ejemplos y casos borde**:
+   - Arreglo vacío `[]` → `[]`.
+   - Todos los clientes distintos → `[]`.
+   - Un cliente compra 5 veces → aparece solo una vez en el resultado.
+3. **Fuerza bruta**: dos ciclos anidados + `.includes()` → complejidad $O(n^2)$ (hasta $O(n^3)$ en peor caso).
+4. **Optimizar**: usar `Set` o `Map` para recordar clientes ya vistos en $O(1)$ promedio, reduciendo el algoritmo a un solo recorrido $O(n)$.
+5. **Implementar**: se crearon `clientesRecurrentesSet` (dos `Set`) y `clientesRecurrentesMap` (usando `comprasPorCliente`).
+6. **Probar**: ambas devolvieron exactamente los mismos clientes que la original con los 12 datos del Día 1 y con 5.000 ventas aleatorias.
+
+### Tabla comparativa de tiempos
+| Tamaño ($n$) | Original $O(n^2)$ | Set $O(n)$ | Map $O(n)$ |
+| :--- | :--- | :--- | :--- |
+| 1.000 | [tu dato] ms | [tu dato] ms | [tu dato] ms |
+| 10.000 | [tu dato] ms | [tu dato] ms | [tu dato] ms |
+| 100.000 | Omitida (minutos) | [tu dato] ms | [tu dato] ms |
+
+### Intercambio tiempo vs. memoria (Trade-off)
+Para bajar el tiempo de $O(n^2)$ a **$O(n)$**, ahora guardamos estructuras auxiliares (`Set` o `Map`) que ocupan **$O(n)$** en memoria (en el peor caso, hasta $n$ clientes distintos). Es un intercambio favorable: unos pocos megabytes de RAM a cambio de pasar de minutos a milisegundos.
