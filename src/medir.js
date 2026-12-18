@@ -83,6 +83,11 @@ const {
   clientesRecurrentes,
   totalCiudadCadena,
   totalCiudadUnaPasada,
+  clientesRecurrentesSet,
+  clientesRecurrentesMap,
+  comboRegalo,
+  productoEstrellaPorCiudad,
+  primerClienteUnico,
 } = require("./analitica");
 
 console.log("\n=== MINI RETO 6: CLIENTES RECURRENTES ===");
@@ -147,3 +152,11 @@ for (const n of [1000, 10000, 100000]) {
   clientesRecurrentesMap(muestra);
   console.timeEnd("Map O(n)");
 }
+const catalogo = require("./catalogo");
+
+console.log("\n=== MINI RETO 10: COMBOS Y FRECUENCIAS ===");
+console.log("Combo $87.000:", comboRegalo(catalogo, 87000));
+console.log("Combo $61.000:", comboRegalo(catalogo, 61000));
+console.log("Combo $50.000 (sin solución):", comboRegalo(catalogo, 50000));
+console.log("Producto estrella por ciudad (Día 1):", productoEstrellaPorCiudad(ventasDia1));
+console.log("Primer cliente único (Día 1, debe ser C04):", primerClienteUnico(ventasDia1));

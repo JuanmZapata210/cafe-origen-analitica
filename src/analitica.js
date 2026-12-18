@@ -198,42 +198,126 @@ function totalCiudadUnaPasada(ventas, ciudad) {
 }
 // --- MINI RETO 9 ---
 function clientesRecurrentesSet(ventas) {
-  const vistos = new Set();
-  const recurrentes = new Set();
+    const vistos = new Set();
+    const recurrentes = new Set();
 
-  for (const venta of ventas) {
-    if (vistos.has(venta.cliente)) {
-      recurrentes.add(venta.cliente);
-    } else {
-      vistos.add(venta.cliente);
+    for (const venta of ventas) {
+        if (vistos.has(venta.cliente)) {
+            recurrentes.add(venta.cliente);
+        } else {
+            vistos.add(venta.cliente);
+        }
     }
-  }
-  return [...recurrentes];
+    return [...recurrentes];
 }
 
 function comprasPorCliente(ventas) {
-  const conteo = new Map();
-  for (const venta of ventas) {
-    const actual = conteo.get(venta.cliente) || 0;
-    conteo.set(venta.cliente, actual + 1);
-  }
-  return conteo;
+    const conteo = new Map();
+    for (const venta of ventas) {
+        const actual = conteo.get(venta.cliente) || 0;
+        conteo.set(venta.cliente, actual + 1);
+    }
+    return conteo;
 }
 
 function clientesRecurrentesMap(ventas) {
-  const conteo = comprasPorCliente(ventas);
-  const recurrentes = [];
-  for (const [cliente, cantidad] of conteo) {
-    if (cantidad > 1) {
-      recurrentes.push(cliente);
+    const conteo = comprasPorCliente(ventas);
+    const recurrentes = [];
+    for (const [cliente, cantidad] of conteo) {
+        if (cantidad > 1) {
+            recurrentes.push(cliente);
+        }
     }
-  }
-  return recurrentes;
+    return recurrentes;
+}
+// --- MINI RETO 10 ---
+function comboRegaloBruta(catalogo, valor) {
+    for (let i = 0; i < catalogo.length; i++) {
+        for (let j = i + 1; j < catalogo.length; j++) {
+            if (catalogo[i].precio + catalogo[j].precio === valor) {
+                return [catalogo[i], catalogo[j]];
+            }
+        }
+    }
+    return null;
+}
+
+function comboRegalo(catalogo, valor) {
+    const vistos = new Map(); // precio -> objeto producto
+    for (const item of catalogo) {
+        const complemento = valor - item.precio;
+        if (vistos.has(complemento)) {
+            return [vistos.get(complemento), item];
+        }
+        vistos.set(item.precio, item);
+    }
+    return null;
+}
+
+function productoEstrellaPorCiudad(ventas) {
+    const conteoPorCiudad = new Map();
+
+    for (const v of ventas) {
+        const ciudad = normalizarTexto(v.ciudad);
+        if (!conteoPorCiudad.has(ciudad)) {
+            conteoPorCiudad.set(ciudad, new Map());
+        }
+        const mapaProd = conteoPorCiudad.get(ciudad);
+        mapaProd.set(v.producto, (mapaProd.get(v.producto) || 0) + 1);
+    }
+
+    const estrellas = {};
+    for (const [ciudad, mapaProd] of conteoPorCiudad) {
+        let mejorProd = null;
+        let maxVeces = 0;
+        for (const [prod, veces] of mapaProd) {
+            // Regla de desempate: > estricto mantiene el primer producto que alcanzó el máximo
+            if (veces > maxVeces) {
+                maxVeces = veces;
+                mejorProd = prod;
+            }
+        }
+        estrellas[ciudad] = { producto: mejorProd, apariciones: maxVeces };
+    }
+    return estrellas;
+}
+
+function primerClienteUnico(ventas) {
+    const conteo = comprasPorCliente(ventas); // Recorrido 1: O(n)
+    for (const v of ventas) {                 // Recorrido 2: O(n)
+        if (conteo.get(v.cliente) === 1) {
+            return v.cliente;
+        }
+    }
+    return null;
 }
 module.exports = {
-    valorVenta, ventasTotales, totalVendido, unidadesVendidas, ventaMayor, ventasPorCiudad,
-    ticketPromedio, ventasPorCiudadM, unidadesPorProducto,
-    topProductosPorValor, topProdValor, topProductosPorValorOrdenado,
-    ventasDelDia, ventasValidas,
-    totalV, unidadesV, ordenado
-}
+  valorVenta,
+  ventasTotales,
+  totalVendido,
+  unidadesVendidas,
+  ventaMayor,
+  ventasPorCiudad,
+  ticketPromedio,
+  ventasPorCiudadM,
+  unidadesPorProducto,
+  topProductosPorValor,
+  topProdValor,
+  topProductosPorValorOrdenado,
+  ventasDelDia,
+  ventasValidas,
+  totalV,
+  unidadesV,
+  ordenado,
+  clientesRecurrentes,
+  normalizarTexto,
+  totalCiudadCadena,
+  totalCiudadUnaPasada,
+  clientesRecurrentesSet,
+  comprasPorCliente,
+  clientesRecurrentesMap,
+  comboRegaloBruta,
+  comboRegalo,
+  productoEstrellaPorCiudad,
+  primerClienteUnico,
+};
