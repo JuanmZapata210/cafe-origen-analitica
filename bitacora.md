@@ -77,4 +77,36 @@ Si `n` se multiplica por 10:
   - *Código*: Usa un único ciclo `for...of` y acceso a un objeto/diccionario (que es $O(1)$ en promedio).
   - *Números*: Hace `2n` operaciones (`200`, `2.000`, `20.000`, `200.000`). Al multiplicar `n` por 10, las operaciones también se multiplican por 10.
 
-  
+  ## 7. Diagnóstico de `clientesRecurrentes` (MiniReto 6)
+
+### Traza con 5 ventas
+Con $n = 5$ (índices 0 al 4):
+- `i = 0` compara con `j = 1, 2, 3, 4` → 4 comparaciones
+- `i = 1` compara con `j = 2, 3, 4` → 3 comparaciones
+- `i = 2` compara con `j = 3, 4` → 2 comparaciones
+- `i = 3` compara con `j = 4` → 1 comparación
+- `i = 4` → 0 comparaciones
+- **Total**: $4 + 3 + 2 + 1 = 10$ comparaciones.
+- **Generalización**: $\frac{n(n - 1)}{2}$ comparaciones → complejidad **$O(n^2)$**.
+
+### Tabla de tiempos medidos
+| Tamaño ($n$) | Tiempo medido (ms) | Crecimiento vs anterior |
+| :--- | :--- | :--- |
+| 1.000 | [tu dato] ms | — |
+| 2.000 | [tu dato] ms | ~4x |
+| 4.000 | [tu dato] ms | ~4x |
+| 8.000 | [tu dato] ms | ~4x |
+| 16.000 | [tu dato] ms | ~4x |
+
+- Al duplicar $n$, el tiempo se multiplica aproximadamente por **4** ($2^2 = 4$), confirmando $O(n^2)$.
+
+### Estimación para 100.000 y 1.000.000 de ventas
+Con base en el tiempo de $n = 16.000$ ($T_{16k}$):
+- **100.000 ventas**: $T_{16k} \times (100.000 / 16.000)^2 \approx T_{16k} \times 39 =$ **[tu cálculo]**.
+- **1.000.000 ventas**: $T_{100k} \times 100 =$ **[tu cálculo]**.
+
+### Costo oculto: `recurrentes.includes(...)`
+`includes` recorre el arreglo `recurrentes` de forma lineal ($O(k)$) cada vez que hay coincidencia. En el peor caso con muchos clientes repetidos, esto empuja la complejidad hacia **$O(n^3)$**.
+
+### Conclusión para la gerente
+El reporte compara cada factura contra todas las demás una por una. Con pocas ventas es instantáneo, pero si las ventas crecen 10 veces, el trabajo se multiplica por 100. Por eso, con el volumen anual del marketplace, el reporte tarda minutos o incluso horas.

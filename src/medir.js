@@ -78,3 +78,16 @@ for (const n of tamanos) {
 console.log("=== MEDICIÓN DE OPERACIONES POR TAMAÑO DE ENTRADA (n) ===");
 console.table(tablaResultados);
 
+const ventasDia1 = require("./datos");
+const { clientesRecurrentes } = require("./analitica");
+
+console.log("\n=== MINI RETO 6: CLIENTES RECURRENTES ===");
+console.log("Verificación Día 1 (debe ser C01, C02, C03):", clientesRecurrentes(ventasDia1));
+
+const tamanosTiempo = [1000, 2000, 4000, 8000, 16000];
+for (const n of tamanosTiempo) {
+  const muestra = generarVentas(n);
+  console.time(`clientesRecurrentes (n=${n})`);
+  clientesRecurrentes(muestra);
+  console.timeEnd(`clientesRecurrentes (n=${n})`);
+}
